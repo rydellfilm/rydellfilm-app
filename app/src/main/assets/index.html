@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head><script src="shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e3120b">
+<title>rydellfilm – firmaappen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: en lugn, exakt kassabok – siffror först, sedan vad du ska göra.
+   IDEA: en tidningsliknande huvudbok med röd flik, där varje flik är en sida i pärmen.
+   PICTURE: översiktens stora belopp och månadsstaplar; i övriga flikar är formulären och tabellerna själva bilden.
+   COLOUR and TYPE: vitt, bläck #121212, röd #e3120b som flik och varning, skiffer #2e6f8e, ljusa paneler #e3ecf0; Source Serif 4 + Inter.
+   LAYOUT: röd flik uppe till vänster, flikrad, paneler åtskilda av linjer på en gemensam baslinje. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mut:light-dark(#5b6670,#9fb0ba);--red:#e3120b;--sl:light-dark(#2e6f8e,#7cb8d4);--pan:light-dark(#e3ecf0,#172630);--rule:light-dark(#cfd8dd,#2a3b46);--ok:light-dark(#2e6f8e,#7cb8d4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:26px}h3{font-size:19px}
+a{color:var(--sl)}
+header{padding:0 max(4vw,16px);border-bottom:1px solid var(--rule)}
+.tab{display:inline-block;background:var(--red);color:#fff;font:600 14px Inter,sans-serif;padding:6px 12px 5px;margin-bottom:14px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px;padding-top:0}
+.sync{font-size:13px;color:var(--mut)}
+nav{display:flex;gap:2px;overflow-x:auto;margin-top:14px;scrollbar-width:thin}
+nav a{flex:none;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:500;font-size:15px;border-bottom:3px solid transparent;min-height:44px}
+nav a[aria-current=page]{border-color:var(--red)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sl);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 60px}
+.grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.pan{background:var(--pan);padding:20px}
+.rule{border-top:1px solid var(--rule);padding-top:16px}
+.big{font:600 clamp(36px,6vw,60px)/1 "Source Serif 4",Georgia,serif;white-space:nowrap}
+.kpis{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:18px 0 28px}
+.kpis>div{padding:16px 16px 16px 0}
+.kpis b{display:block;font:600 30px/1.1 "Source Serif 4",Georgia,serif;white-space:nowrap}
+.lab{font-size:13px;color:var(--mut)}
+.neg{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:600;border-bottom:0}
+form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:end}
+label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+input,select{font:16px Inter,sans-serif;padding:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);min-height:44px;width:100%;border-radius:0}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.small{min-height:36px;padding:0 10px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:13px}
+.bar i{display:block;height:10px;background:var(--sl)}
+.bar i.k{background:var(--red);opacity:.75}
+.dl li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.dl{list-style:none;margin:0;padding:0}
+.warn{border-left:4px solid var(--red);padding:10px 14px;background:var(--pan);margin:0 0 16px}
+.note{font-size:13px;color:var(--mut)}
+.tag{font-size:12px;padding:2px 8px;border:1px solid var(--rule);white-space:nowrap}
+.tag.red{border-color:var(--red);color:var(--red)}
+.scan{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--rule)}.scanbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--red);color:#fff;font:500 15px Inter,sans-serif;cursor:pointer}.scanbtn:focus-within{outline:2px solid var(--sl);outline-offset:2px}#kBild{width:96px;height:96px;object-fit:cover;border:1px solid var(--rule)}.kv{width:44px;height:44px;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--rule)}.scan>div{flex:1 1 240px}
+.hint{font-size:13px;color:var(--sl);min-height:1.2em}
+textarea{width:100%;min-height:160px;font:13px ui-monospace,monospace;background:var(--pan);color:var(--ink);border:1px solid var(--rule);padding:10px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.85);display:grid;place-items:center;z-index:9;padding:16px}#ov[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.scroll{overflow-x:auto}
+@media(max-width:600px){nav{flex-wrap:wrap;overflow:visible;gap:0}nav a{padding:10px 10px;font-size:14px;min-height:40px}.kpis{grid-template-columns:1fr 1fr}.kpis b{font-size:24px}h1{font-size:26px}.top{padding-top:0}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tfoot td.n{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <span class="tab">rydellfilm</span>
+  <div class="top"><h1 id="firmanamn">Firmaappen</h1><span class="sync" id="sync"></span></div>
+  <nav id="nav"></nav>
+</header>
+<main id="view"><p>Laddar…</p></main>
+<div id="toast" role="status"></div><div id="ov" hidden><img id="ovImg" alt="Kvitto" style="max-width:100%;max-height:90vh;background:#fff"></div>
+<script>
+{
+const TABS=[["oversikt","Översikt"],["bokforing","Bokföring"],["fakturor","Fakturor"],["moms","Moms"],["loner","Löner och avgifter"],["skattekonto","Skattekonto"],["bokslut","Bokslut och deklaration"],["installningar","Inställningar"]];
+const KONTO={1510:"Kundfordringar",1630:"Skattekonto",1930:"Företagskonto",2013:"Eget uttag",2018:"Egen insättning",2611:"Utgående moms 25 %",2621:"Utgående moms 12 %",2631:"Utgående moms 6 %",2641:"Ingående moms",2614:"Utgående moms, omvänd skattskyldighet 25 %",2645:"Beräknad ingående moms, förvärv från utlandet",2710:"Personalskatt",2731:"Arbetsgivaravgifter",3001:"Försäljning 25 % moms",3002:"Försäljning 12 % moms",3003:"Försäljning 6 % moms",3004:"Försäljning momsfri",4010:"Inköp material och varor",5010:"Lokalhyra",5410:"Förbrukningsinventarier",5420:"Programvaror",5611:"Drivmedel",5800:"Resekostnader",5831:"Kost och logi (hotell)",6110:"Kontorsmateriel",6072:"Representation, ej avdragsgill",5910:"Annonsering och reklam",6071:"Representation, avdragsgill (enklare förtäring, gåvor)",6212:"Mobiltelefon",6250:"Porto",6310:"Företagsförsäkringar",6540:"IT-tjänster",6570:"Bankkostnader",6991:"Övriga avdragsgilla kostnader (t.ex. biobiljetter, ackreditering)",7210:"Löner",7510:"Arbetsgivaravgifter (kostnad)"};
+const KOST=[4010,5010,5410,5420,5611,5800,5831,5910,6071,6072,6110,6212,6250,6310,6540,6570,6991];
+const UT={25:2611,12:2621,6:2631},INT={25:3001,12:3002,6:3003,0:3004};
+const ORD=[[/claude|anthropic|openai|chatgpt|token|api-kredit/i,6540,25,"ex"],[/licens|adobe|davinci|final cut|avid|microsoft 365|programvara/i,5420,25],[/ackrediter|festivalpass|festival/i,6991,25],[/bio|biograf|filmvisning|biljett/i,6991,6],[/hotell|boende|airbnb|logi/i,5831,12],[/kontor|papper|penn|pärm|skrivare|bläck/i,6110,25],[/lunch|middag|restaurang|bjöd|representation|mat med/i,6072,0],[/^dator|ny dator|laptop|macbook|imac/i,5410,25],[/kamera|objektiv|stativ|mikrofon|ljus|lampa|dator|hårddisk|minneskort|kabel/i,5410,25],[/tåg|sj|flyg|hotell|taxi|resa|buss/i,5800,6],[/mobil|telefon|telia|tele2|tre |abonnemang/i,6212,25],[/bensin|diesel|drivmedel|laddning/i,5611,25],[/hyra|lokal|studio/i,5010,25],[/annons|reklam|marknadsf/i,5910,25],[/fika|blommor|gåva|present/i,6071,25],[/porto|frakt|postnord/i,6250,25],[/försäkring/i,6310,0],[/bank|avgift.*kort|swish/i,6570,0],[/webb|hosting|domän|server|moln/i,6540,25],[/material|tejp|batteri/i,4010,25]];
+const NIVA={full:"Full avgift",ungdom:"Ungdom 19–23 år (född 2003–2007)",aldre:"Endast ålderspension (född 1938–1958)",vaxa:"Växa-stöd (första anställda)",ingen:"Ingen avgift (född 1937 eller tidigare)"};
+const DEF_SATS={ar:2026,agFull:31.42,agUng:20.81,agUngTak:25000,agAldre:10.21,vaxa:10.21,vaxaTak:35000,egen:28.97,egenAldre:10.21,schablon:25,schablonAldre:10,brytpunktAldre:760500,pbb:59200,brytpunkt:660400,momsfri:120000};
+const SATS_LAB={agFull:"Arbetsgivaravgift, full (%)",agUng:"Arbetsgivaravgift, ungdom (%)",agUngTak:"Tak ungdomsavgift (kr/mån)",agAldre:"Ålderspensionsavgift (%)",vaxa:"Växa-stöd (%)",vaxaTak:"Tak växa-stöd (kr/mån)",egen:"Egenavgifter, full (%)",egenAldre:"Egenavgifter, född 1938–1958 (%)",schablon:"Schablonavdrag egenavgifter (%)",schablonAldre:"Schablonavdrag, född 1938–1958 (%)",brytpunktAldre:"Brytpunkt statlig skatt 66+ (kr)",pbb:"Prisbasbelopp (kr)",brytpunkt:"Brytpunkt statlig skatt (kr)",momsfri:"Gräns momsbefrielse (kr/år)"};
+const CHECK=["Stäm av företagskontot (1930) mot bankens kontoutdrag per 31 december","Boka kundfakturor som är obetalda vid årets slut (kontantmetoden)","Boka leverantörsfakturor som är obetalda vid årets slut","Kontrollera inventarier: köp över ett halvt prisbasbelopp ska skrivas av","Fundera på periodiseringsfond (högst 30 % av överskottet) eller expansionsfond","Lämna sista momsdeklarationen för året","Lämna Inkomstdeklaration 1 med NE-bilagan senast 4 maj (digitalt)"];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r2=x=>Math.round(x*100)/100;
+const kr=x=>(Math.round(x)+0).toLocaleString("sv-SE")+" kr";
+const kr2=x=>r2(x).toLocaleString("sv-SE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const TODAY=ymd(new Date());
+const RAD={6072:"Måltider och representation med mat är inte avdragsgilla sedan 2017, och appen drar då ingen moms. Moms på högst 300 kr exkl. moms per person kan dras i vissa fall, men den här versionen gör det inte.",6071:"Avdragsgillt för enklare förtäring och gåvor till ett lågt värde, ungefär 60 kr per person exkl. moms.",5831:"Hotell i Sverige har 12 % moms. Utomlands blir det ingen svensk moms, så välj 0 %.",5800:"Tåg, buss och inrikesflyg har 6 % moms, och utrikesflyg har 0 %.",6991:"Biobiljetter har 6 % moms. Ackreditering i Sverige har 25 %, och utomlands väljer du 0 %. Skriv vilken festival eller film det gällde i texten."};
+const KPLAN=[["Kontorsmaterial",3000,6110,25],["Ny dator",20000,5410,25],["Representation (avdragsgill del)",1000,6071,25],["Representation med mat (ej avdragsgill)",4000,6072,0],["Biobiljetter, cirka 40 st",4000,6991,6],["Resor till 3 filmfestivaler",9000,5800,6],["Boende på festivalerna, 9 nätter",11000,5831,12],["Ackreditering, 3 festivaler",4500,6991,25],["Programlicenser (t.ex. Adobe, DaVinci)",8000,5420,25],["Claude-abonnemang och tokens",6000,6540,"omvänd"]];
+const uid=()=>Math.random().toString(36).slice(2,10);
+const MAN=["jan","feb","mar","apr","maj","jun","jul","aug","sep","okt","nov","dec"];
+const fdat=s=>{if(!s)return"";const[y,m,d]=s.split("-");return +d+" "+MAN[+m-1]+" "+y};
+
+function blank(){return{v:1,exempel:false,settings:{namn:"rydellfilm",pnr:"",adress:"",bankgiro:"",epost:"",momsPeriod:"ar",ar:new Date().getFullYear()+1,budgetOms:400000,kostPlan:KPLAN.map(x=>[...x]),fodd:"1957",kommun:30.62,prelManad:0,skatteform:"FA",annanInk:345000,lonInk:50000,mig:5,stangda:[],check:[]},satser:{...DEF_SATS},ver:[],fakturor:[],anst:[],loner:[],skk:[],fnr:1001}}
+function sample(){const s=blank();s.exempel=true;s.settings.ar=2027;s.settings.prelManad=10000;
+ s.ver=[{id:uid(),typ:"kostnad",datum:"2027-01-08",text:"Adobe Creative Cloud",konto:5420,moms:25,brutto:899},{id:uid(),typ:"kostnad",datum:"2027-01-20",text:"Objektiv 35 mm",konto:5410,moms:25,brutto:7495},{id:uid(),typ:"kostnad",datum:"2027-02-03",text:"Tågresa till Göteborg",konto:5800,moms:6,brutto:642},{id:uid(),typ:"intakt",datum:"2027-02-15",text:"Bildlicens, stillbilder",konto:3001,moms:25,brutto:3125},{id:uid(),typ:"kostnad",datum:"2027-03-01",text:"Mobilabonnemang",konto:6212,moms:25,brutto:349},{id:uid(),typ:"kostnad",datum:"2027-01-15",text:"Claude Pro, januari",konto:6540,moms:25,urs:"ex",brutto:220}];
+ s.fakturor=[{id:uid(),nr:1001,datum:"2027-01-10",forfallo:"2027-02-09",kund:"Bergs Bageri AB",text:"Reklamfilm 60 sekunder",netto:24000,moms:25,betald:"2027-02-05"},{id:uid(),nr:1002,datum:"2027-02-20",forfallo:"2027-03-22",kund:"Kulturhuset Väst",text:"Dokumentation av konsert",netto:12000,moms:25,betald:""}];s.fnr=1003;
+ s.skk=[{id:uid(),datum:"2027-01-10",text:"Inbetalning",belopp:5000}];return s}
+
+let S;try{S=JSON.parse(localStorage.getItem("rydellfilm-app")||"null")}catch(e){S=null}
+if(!S)S=sample();
+S.satser={...DEF_SATS,...S.satser};S.settings={...blank().settings,...S.settings};mig(S);
+let db=null,docRef=null,writing=false,dirty=false,saveT=0;
+function save(){try{localStorage.setItem("rydellfilm-app",JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(saveT);saveT=setTimeout(push,800)}
+async function push(){if(!docRef||writing||!dirty)return;writing=true;dirty=false;try{await docRef.set({json:JSON.stringify(S),t:Date.now()});$("#sync").textContent="Sparat i ditt konto "+new Date().toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"})}catch(e){$("#sync").textContent="Kunde inte spara i kontot, sparat lokalt";dirty=true}writing=false;if(dirty)saveT=setTimeout(push,800)}
+(async()=>{try{const u=await window.claude?.use("user");const id=u&&await u.id();db=await window.claude?.use("db");if(!db||!id)return;docRef=db.doc("data/users/"+id+"/firma");const snap=await docRef.get();if(snap.exists){const d=snap.data();S=JSON.parse(d.json);S.satser={...DEF_SATS,...S.satser};S.settings={...blank().settings,...S.settings};mig(S);try{localStorage.setItem("rydellfilm-app",d.json)}catch(e){}render()}else{dirty=true;push()}$("#sync").textContent=window.ANDROID_APP?"Sparas i telefonen":"Sparas i ditt Claude-konto"}catch(e){}})();
+
+function mig(x){if((x.settings.mig||0)<2){x.settings.kommun=30.62;x.settings.annanInk=345000}if((x.settings.mig||0)<3){x.settings.lonInk=50000}if((x.settings.mig||0)<4){x.settings.kostPlan=KPLAN.map(p=>[...p])}else if((x.settings.mig||0)<5){x.settings.kostPlan.push(...KPLAN.slice(-2).map(p=>[...p]))}x.settings.mig=5}
+function jsa(ai,aldre,pbb,ki){ai=Math.floor(Math.max(0,ai)/100)*100;if(aldre){if(ai<=1.75*pbb)return ai*.22;if(ai<=5.24*pbb)return .2635*pbb+.07*ai;return .6293*pbb}return 0}
+$("#sync").textContent=window.ANDROID_APP?"Sparas i telefonen":"Sparas i den här webbläsaren";
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+const closed=d=>S.settings.stangda.includes(+String(d).slice(0,4));
+const momsDel=(b,p)=>r2(b*p/(100+p));
+
+/* ---- verifikationer: allt blir dubbel bokföring ---- */
+function avgift(b,niva){const s=S.satser;b=+b;switch(niva){case"ungdom":return r2(Math.min(b,s.agUngTak)*s.agUng/100+Math.max(0,b-s.agUngTak)*s.agFull/100);case"aldre":return r2(b*s.agAldre/100);case"vaxa":return r2(Math.min(b,s.vaxaTak)*s.vaxa/100+Math.max(0,b-s.vaxaTak)*s.agFull/100);case"ingen":return 0;default:return r2(b*s.agFull/100)}}
+function forslagNiva(fodd,datum){fodd=+fodd;if(!fodd)return"full";if(fodd<=1937)return"ingen";if(fodd<=1958)return"aldre";if(fodd>=2003&&fodd<=2007&&datum>="2026-04-01"&&datum<="2027-09-30")return"ungdom";return"full"}
+function vers(){const out=[];
+ for(const v of S.ver){const b=+v.brutto,m=(v.typ==="intakt"||v.typ==="kostnad")&&!(v.urs==="eu"||v.urs==="ex")?momsDel(b,+v.moms):0,n=r2(b-m);let rows;
+  if(v.typ==="intakt"){rows=[[1930,b],[+v.konto,-n]];if(m)rows.push([UT[v.moms],-m])}
+  else if(v.typ==="kostnad"){if(v.urs==="eu"||v.urs==="ex"){const mm=r2(b*.25);rows=[[+v.konto,b],[1930,-b],[2645,mm],[2614,-mm]]}else if(+v.konto===6072)rows=[[6072,b],[1930,-b]];else{rows=[[+v.konto,n],[1930,-b]];if(m)rows.push([2641,m])}}
+  else if(v.typ==="uttag")rows=[[2013,b],[1930,-b]];
+  else if(v.typ==="insattning")rows=[[1930,b],[2018,-b]];
+  else rows=[[1630,b],[1930,-b]];
+  out.push({src:"ver",id:v.id,datum:v.datum,text:v.text,rows,urs:v.urs,b})}
+ for(const f of S.fakturor){if(!f.betald)continue;const n=+f.netto,m=r2(n*f.moms/100);const rows=[[1930,r2(n+m)],[INT[f.moms],-n]];if(m)rows.push([UT[f.moms],-m]);out.push({src:"fak",id:f.id,datum:f.betald,text:"Faktura "+f.nr+", "+f.kund,rows})}
+ for(const l of S.loner){const a=S.anst.find(x=>x.id===l.anst),b=+l.brutto,sk=Math.round(b*l.skatt/100),ag=avgift(b,l.niva);const rows=[[7210,b],[2710,-sk],[1930,-(b-sk)]];if(ag)rows.push([7510,ag],[2731,-ag]);out.push({src:"lon",id:l.id,datum:l.datum,text:"Lön "+(a?a.namn:""),rows})}
+ out.sort((a,b)=>a.datum<b.datum?-1:a.datum>b.datum?1:0);out.forEach((v,i)=>v.nr=i+1);return out}
+function saldo(rows,test){let s=0;for(const v of rows)for(const[k,b]of v.rows)if(test(k))s+=b;return r2(s)}
+const inPer=(vs,f,t)=>vs.filter(v=>v.datum>=f&&v.datum<=t);
+function arsVer(y){return inPer(vers(),y+"-01-01",y+"-12-31")}
+function resultat(vs){return r2(-saldo(vs,k=>k>=3000&&k<=8999))}
+
+/* ---- deadlines ---- */
+function bank(y,m,d){const x=new Date(y,m-1,d);while(x.getDay()===0||x.getDay()===6)x.setDate(x.getDate()+1);return ymd(x)}
+function skattedag(y,m){return bank(y,m,(m===1||m===8)?17:12)}
+function perioder(y){if(S.settings.momsPeriod==="ar")return[{namn:"Helår "+y,from:y+"-01-01",to:y+"-12-31",due:bank(y+1,5,12)}];
+ return[[1,"01-01","03-31",y,5],[2,"04-01","06-30",y,8],[3,"07-01","09-30",y,11],[4,"10-01","12-31",y+1,2]].map(([q,f,t,dy,dm])=>({namn:"Kvartal "+q+" "+y,from:y+"-"+f,to:y+"-"+t,due:skattedag(dy,dm)}))}
+function momsRutor(f,t){const vs=inPer(vers(),f,t);const R05=-saldo(vs,k=>k>=3001&&k<=3003),R10=-saldo(vs,k=>k===2611),R11=-saldo(vs,k=>k===2621),R12=-saldo(vs,k=>k===2631),R48=saldo(vs,k=>k===2641||k===2645),R21=r2(vs.filter(v=>v.urs==="eu").reduce((a,v)=>a+v.b,0)),R22=r2(vs.filter(v=>v.urs==="ex").reduce((a,v)=>a+v.b,0)),R30=-saldo(vs,k=>k===2614),R42=-saldo(vs,k=>k===3004);return{R05:r2(R05),R42:r2(R42),R10,R11,R12,R21,R22,R30,R48,R49:r2(R10+R11+R12+R30-R48)}}
+function agiManader(){const m={};for(const l of S.loner){const key=l.datum.slice(0,7);m[key]=m[key]||{brutto:0,ag:0,skatt:0};m[key].brutto+=+l.brutto;m[key].ag+=avgift(l.brutto,l.niva);m[key].skatt+=Math.round(l.brutto*l.skatt/100)}
+ return Object.entries(m).sort().map(([k,v])=>{let[y,mo]=k.split("-").map(Number);mo++;if(mo>12){mo=1;y++}return{man:k,...v,due:skattedag(y,mo)}})}
+function deadlines(){const y=+S.settings.ar,out=[];
+ for(const yy of[y-1,y,y+1])for(const p of perioder(yy)){const r=momsRutor(p.from,p.to);if(yy<y&&!r.R49)continue;out.push({d:p.due,t:"Momsdeklaration och betalning, "+p.namn.toLowerCase(),b:r.R49})}
+ for(const a of agiManader())out.push({d:a.due,t:"Arbetsgivardeklaration (AGI) för "+fdat(a.man+"-01").replace(/^1 /,""),b:r2(a.ag+a.skatt)});
+ if(+S.settings.prelManad)for(const yy of[y,y+1])for(let m=1;m<=12;m++)out.push({d:skattedag(yy,m),t:"Preliminär skatt ("+(S.settings.skatteform==="FA"?"FA":"F")+"-skatt)",b:+S.settings.prelManad});
+ for(const yy of[y])out.push({d:bank(yy+1,5,4),t:"Inkomstdeklaration 1 med NE-bilaga för "+yy,b:null});
+ return out.filter(x=>x.d>=TODAY).sort((a,b)=>a.d<b.d?-1:1)}
+const dagarTill=d=>Math.round((new Date(d+"T12:00")-new Date(TODAY+"T12:00"))/864e5);
+
+/* ---- egenavgifter och skatt (uppskattning) ---- */
+function planKost(){return r2((S.settings.kostPlan||[]).filter(p=>+p[2]!==6072).reduce((a,p)=>a+(+p[1]||0),0))}
+function prognos(y){const ej=saldo(arsVer(y),k=>k===6072),Rf=r2(resultat(arsVer(y))+ej),bo=+S.settings.budgetOms||0,R=bo?r2(Math.max(Rf,bo-planKost())):Rf,s=S.satser,f=+S.settings.fodd,aldre=f&&f<=1958;const rate=f&&f<=1937?0:aldre?s.egenAldre:s.egen,sp=aldre?s.schablonAldre:s.schablon;
+ const schab=R>0?r2(R*sp/100):0,ink=Math.max(0,R-schab),egen=R>0?r2((R-schab)*rate/100):0,ann=+S.settings.annanInk||0,bp=f&&f<=y-67?s.brytpunktAldre:s.brytpunkt;const lon=+S.settings.lonInk||0,a66=f&&f<=y-67,jsaF=a66?r2(jsa(lon+ink,1,s.pbb)-jsa(lon,1,s.pbb)):0;const skatt=r2(Math.max(0,ink*S.settings.kommun/100-jsaF)+(Math.max(0,ink+ann-bp)-Math.max(0,ann-bp))*.2);
+ return{R,Rf,bo,jsaF,a66,lon,schab,sp,ann,ink,egen,skatt,rate,total:r2(egen+skatt),prel:+S.settings.prelManad*12}}
+
+/* ---- vyer ---- */
+const V={};
+V.oversikt=()=>{const y=+S.settings.ar,vs=arsVer(y),R=resultat(vs),int=-saldo(vs,k=>k>=3000&&k<=3999),kos=saldo(vs,k=>k>=4000&&k<=8999);
+ const p=perioder(y).find(p=>TODAY<=p.due&&TODAY>=p.from)||perioder(y)[0],mr=momsRutor(p.from,p.to);const dl=deadlines().slice(0,7),pr=prognos(y);
+ const man=Array.from({length:12},(_,i)=>{const f=y+"-"+pad(i+1)+"-01",t=y+"-"+pad(i+1)+"-31",m=inPer(vs,f,t);return{i:-saldo(m,k=>k>=3000&&k<=3999),k:saldo(m,k=>k>=4000&&k<=8999)}});const max=Math.max(1,...man.map(m=>Math.max(m.i,m.k)));
+ const varn=dl.filter(d=>dagarTill(d.d)<=14);
+ const obet=S.fakturor.filter(f=>!f.betald&&f.forfallo<TODAY);
+ return `${S.exempel?`<p class="warn">Du tittar på exempeldata för att se hur appen fungerar. Rensa den under <a href="#installningar">Inställningar</a> när du startar firman.</p>`:""}
+ ${varn.map(d=>`<p class="warn"><b>${dagarTill(d.d)===0?"Idag":dagarTill(d.d)+" dagar kvar"}:</b> ${esc(d.t)}${d.b!=null?", "+kr(d.b):""}, senast ${fdat(d.d)}.</p>`).join("")}
+ ${obet.map(f=>`<p class="warn">Faktura ${f.nr} till ${esc(f.kund)} förföll ${fdat(f.forfallo)} och är obetald.</p>`).join("")}
+ <div class="grid"><div><div class="lab">Resultat hittills ${y}, före skatt</div><div class="big ${R<0?"neg":""}">${kr(R)}</div>
+ <div class="kpis"><div><span class="lab">Intäkter</span><b>${kr(int)}</b></div><div><span class="lab">Kostnader</span><b>${kr(kos)}</b></div><div><span class="lab">Moms ${esc(p.namn.toLowerCase())}</span><b class="${mr.R49<0?"":"neg"}">${kr(mr.R49)}</b><span class="note">${mr.R49<0?"att få tillbaka":"att betala senast "+fdat(p.due)}</span></div><div><span class="lab">Skatt och egenavgifter, uppskattat helår</span><b>${kr(pr.total)}</b></div></div>
+ <h3>Månad för månad</h3><div class="bars">${man.map((m,i)=>`<div class="bar"><span>${MAN[i]}</span><span><i style="width:${m.i/max*100}%"></i><i class="k" style="width:${m.k/max*100}%;margin-top:2px"></i></span><span class="n" style="text-align:right">${kr(m.i-m.k)}</span></div>`).join("")}</div>
+ <p class="note">Blå stapel är intäkter och röd är kostnader, exklusive moms. Siffran till höger är månadens resultat.</p></div>
+ <div class="pan"><h3>Kommande hos Skatteverket</h3><ul class="dl">${dl.map(d=>`<li><span>${esc(d.t)}<br><span class="note">${fdat(d.d)}${d.b!=null?" · "+kr(d.b):""}</span></span><span class="tag ${dagarTill(d.d)<=14?"red":""}">${dagarTill(d.d)} d</span></li>`).join("")||"<li>Inget inplanerat</li>"}</ul>
+ <p class="note">Datum enligt Skatteverkets vanliga regler för omsättning upp till 40 miljoner kr, flyttade till nästa vardag vid helg. Kontrollera alltid i <a href="https://www.skatteverket.se/foretag" target="_blank" rel="noopener">din deklarationskalender</a>.</p></div></div>`};
+
+V.bokforing=()=>{const vs=vers(),y=+S.settings.ar;
+ const konton={};for(const v of vs)if(v.datum.startsWith(y))for(const[k,b]of v.rows)konton[k]=r2((konton[k]||0)+b);
+ return `<h2>Bokföring</h2><div class="pan"><div class="scan"><label class="scanbtn">Fotografera eller välj kvitto<input type="file" id="kFil" accept="image/*,application/pdf" capture="environment" hidden></label><img id="kBild" alt="" hidden><div><div id="kStatus" class="note">Fota kvittot med mobilen eller välj en bild eller pdf. Claude läser av datum, belopp, moms och säljare, och du kontrollerar innan du bokför.</div><button type="button" class="small ghost" id="kStop" hidden>Avbryt</button></div></div><form id="fVer">
+ <label>Typ<select name="typ" id="vTyp"><option value="kostnad">Kostnad (kvitto)</option><option value="intakt">Intäkt (utan faktura)</option><option value="uttag">Eget uttag</option><option value="insattning">Egen insättning</option><option value="skatt">Betalning till skattekontot</option></select></label>
+ <label>Datum<input type="date" name="datum" value="${TODAY}" required></label>
+ <label style="grid-column:span 2">Vad gäller det<input name="text" id="vText" required placeholder="T.ex. Adobe Creative Cloud"></label>
+ <label>Belopp inkl. moms (kr)<input name="brutto" type="number" step="0.01" min="0" required inputmode="decimal"></label>
+ <label id="lUrs">Säljaren finns i<select name="urs" id="vUrs"><option value="se">Sverige</option><option value="eu">Annat EU-land</option><option value="ex">Land utanför EU</option></select></label>
+ <label id="lMoms">Momssats<select name="moms" id="vMoms"><option>25</option><option>12</option><option>6</option><option>0</option></select></label>
+ <label id="lKonto">Konto<select name="konto" id="vKonto">${KOST.map(k=>`<option value="${k}">${k} ${KONTO[k]}</option>`).join("")}</select></label>
+
+ <button>Bokför</button><div class="hint" id="vHint" style="grid-column:1/-1"></div></form>
+ <p class="note">Appen föreslår konto och momssats utifrån texten. Kvittobilden sparas med verifikationen och syns i listan nedan. Underlag ska sparas i sju år, så exportera en säkerhetskopia då och då.</p></div>
+ <h3 style="margin-top:28px">Verifikationslista</h3><div class="scroll"><table class="stack"><thead><tr><th>Nr</th><th>Datum</th><th>Text</th><th>Konteringar</th><th></th></tr></thead><tbody>
+ ${vs.slice().reverse().map(v=>`<tr><td>${v.nr}</td><td style="white-space:nowrap">${v.datum}</td><td>${esc(v.text)}${kvLank(S.ver.find(x=>x.id===v.id))}</td><td>${v.rows.map(([k,b])=>`<div style="display:flex;justify-content:space-between;gap:12px"><span>${k} ${KONTO[k]||""}</span><span class="n" style="white-space:nowrap">${b>0?kr2(b)+" D":kr2(-b)+" K"}</span></div>`).join("")}</td><td>${v.src==="ver"&&!closed(v.datum)?`<button class="small ghost" data-del="ver:${v.id}">Ta bort</button>`:`<span class="note">${v.src==="fak"?"från faktura":v.src==="lon"?"från lön":"stängt år"}</span>`}</td></tr>`).join("")||`<tr><td colspan="5">Inga verifikationer än.</td></tr>`}
+ </tbody></table></div>
+ <h3 style="margin-top:28px">Huvudbok ${y}, saldo per konto</h3><table class="stack"><thead><tr><th>Konto</th><th>Namn</th><th class="n">Saldo</th></tr></thead><tbody>${Object.keys(konton).sort().map(k=>`<tr><td>${k}</td><td>${KONTO[k]||""}</td><td class="n">${kr2(konton[k])}</td></tr>`).join("")}</tbody></table>`};
+
+V.fakturor=()=>{const s=S.settings,f=S.fakturor.slice().reverse();const d=new Date();d.setDate(d.getDate()+30);
+ return `<h2>Fakturor</h2><div class="pan"><form id="fFak">
+ <label style="grid-column:span 2">Kund<input name="kund" list="kunder" required id="fKund"></label><datalist id="kunder">${[...new Set(["Newton","Frans Schartau",...S.fakturor.map(f=>f.kund)])].map(k=>`<option value="${esc(k)}">`).join("")}</datalist>
+ <label>Timmar<input id="fTim" type="number" step="0.25" min="0"></label><label>Timpris (kr)<input id="fPris" type="number" value="1200"></label>
+ <label style="grid-column:span 2">Vad du fakturerar<input name="text" required></label>
+ <label>Belopp exkl. moms (kr)<input name="netto" id="fNetto" type="number" step="0.01" min="0" required></label>
+ <label>Moms<select name="moms"><option>25</option><option>12</option><option>6</option><option>0</option></select></label>
+ <label>Fakturadatum<input type="date" name="datum" value="${TODAY}" required></label>
+ <label>Förfallodag<input type="date" name="forfallo" value="${ymd(d)}" required></label>
+ <button>Skapa faktura ${S.fnr}</button></form>
+ <p class="note">Firman använder kontantmetoden: fakturan bokförs när du markerar den som betald. Vid årets slut bokas obetalda fakturor som kundfordringar.</p></div>
+ <div class="scroll" style="margin-top:24px"><table class="stack"><thead><tr><th>Nr</th><th>Kund</th><th>Datum</th><th>Förfaller</th><th class="n">Att betala</th><th>Status</th><th></th></tr></thead><tbody>
+ ${f.map(x=>{const tot=r2(x.netto*(1+x.moms/100));return`<tr><td>${x.nr}</td><td>${esc(x.kund)}<br><span class="note">${esc(x.text)}</span></td><td>${x.datum}</td><td>${x.forfallo}</td><td class="n">${kr2(tot)}</td><td>${x.betald?`<span class="tag">Betald ${x.betald}</span>`:x.forfallo<TODAY?`<span class="tag red">Förfallen</span>`:`<span class="tag">Obetald</span>`}</td><td class="row">${x.betald?"":`<button class="small" data-pay="${x.id}">Markera betald</button>`}<button class="small ghost" data-show="${x.id}">Visa</button></td></tr>`}).join("")||`<tr><td colspan="7">Inga fakturor än.</td></tr>`}</tbody></table></div><div id="fakVy"></div>`};
+function fakturaVy(id){const x=S.fakturor.find(f=>f.id===id),s=S.settings;if(!x)return"";const m=r2(x.netto*x.moms/100);
+ return `<div class="rule" style="margin-top:28px;max-width:720px"><div class="row" style="justify-content:space-between"><h2>Faktura ${x.nr}</h2><button class="small ghost" data-copy="fak">Kopiera som text</button></div>
+ <pre id="fakText" style="white-space:pre-wrap;font:15px/1.6 Inter,sans-serif">${esc(`${s.namn}
+${s.adress}
+Personnummer/org.nr: ${s.pnr||"(fyll i under Inställningar)"}
+Godkänd för F-skatt
+
+Till: ${x.kund}
+Fakturanummer: ${x.nr}
+Fakturadatum: ${x.datum}
+Förfallodag: ${x.forfallo}
+
+${x.text}
+Belopp exkl. moms: ${kr2(x.netto)} kr
+Moms ${x.moms} %: ${kr2(m)} kr
+Att betala: ${kr2(+x.netto+m)} kr
+
+Betala till bankgiro ${s.bankgiro||"(fyll i)"} och ange fakturanummer ${x.nr}.${x.moms==0?"\nMomsbefriad enligt 18 kap. 3 § ML (om du har momsbefrielse)":""}`)}</pre></div>`}
+
+V.moms=()=>{const y=+S.settings.ar,ps=perioder(y);const sel=V._mp&&ps.find(p=>p.namn===V._mp)||ps.find(p=>TODAY<=p.due&&TODAY>=p.from)||ps[0];const r=momsRutor(sel.from,sel.to);
+ const rad=[["05","Momspliktig försäljning som inte ingår i ruta 06–08",r.R05],["10","Utgående moms 25 %",r.R10],["11","Utgående moms 12 %",r.R11],["12","Utgående moms 6 %",r.R12],["21","Inköp av tjänster från ett annat EU-land",r.R21],["22","Inköp av tjänster från ett land utanför EU",r.R22],["30","Utgående moms 25 % på inköpen i ruta 20–24",r.R30],["42","Övrig försäljning m.m. (momsfri)",r.R42],["48","Ingående moms att dra av",r.R48],["49","Moms att betala eller få tillbaka",r.R49]];
+ const oms=-saldo(arsVer(y),k=>k>=3000&&k<=3999);
+ return `<h2>Moms</h2><div class="row" style="margin-bottom:16px"><span>Du redovisar moms</span><button class="small ${S.settings.momsPeriod==="kvartal"?"":"ghost"}" data-mp="kvartal">per kvartal</button><button class="small ${S.settings.momsPeriod==="ar"?"":"ghost"}" data-mp="ar">per år</button></div>
+ <div class="grid"><div><label>Period<select id="mPer">${ps.map(p=>`<option ${p===sel?"selected":""}>${p.namn}</option>`).join("")}</select></label>
+ <table style="margin-top:16px"><thead><tr><th>Ruta</th><th>Beskrivning</th><th class="n">Belopp</th></tr></thead><tbody>${rad.map(([n,t,b])=>`<tr><td>${n}</td><td>${t}</td><td class="n">${kr(b)}</td></tr>`).join("")}</tbody></table>
+ <div class="row" style="margin-top:12px"><button class="small" data-copy="moms">Kopiera rutorna</button><a href="https://www.skatteverket.se/foretag/moms" target="_blank" rel="noopener">Öppna Skatteverkets momssidor</a></div></div>
+ <div class="pan"><div class="lab">${r.R49<0?"Att få tillbaka":"Att betala"} för ${esc(sel.namn.toLowerCase())}</div><div class="big">${kr(Math.abs(r.R49))}</div>
+ <p>Lämna deklarationen och betala till skattekontot senast <b>${fdat(sel.due)}</b>${dagarTill(sel.due)>=0?` (${dagarTill(sel.due)} dagar kvar)`:""}.</p>
+ <p class="note">Belopp avrundas till hela kronor i deklarationen. Försäljning hittills i år: ${kr(oms)}. ${oms<S.satser.momsfri?`Under ${kr(S.satser.momsfri)} per år kan du ansöka om momsbefrielse.`:""} Kvartalsredovisning gäller omsättning upp till 1 miljon kr, och helårsredovisning gäller upp till 1 miljon kr utan EU-handel.</p></div></div>`};
+
+V.loner=()=>{const s=S.satser,ag=agiManader();
+ return `<h2>Löner och arbetsgivaravgifter</h2><div class="grid"><div class="pan"><h3>Anställda</h3>
+ <ul class="dl">${S.anst.map(a=>`<li><span>${esc(a.namn)}<br><span class="note">Född ${a.fodd} · förslag: ${NIVA[forslagNiva(a.fodd,TODAY)]}</span></span><button class="small ghost" data-del="anst:${a.id}">Ta bort</button></li>`).join("")||"<li>Inga anställda än.</li>"}</ul>
+ <form id="fAnst" style="margin-top:12px"><label>Namn<input name="namn" required></label><label>Födelseår<input name="fodd" type="number" min="1900" max="2015" required></label><button>Lägg till</button></form></div>
+ <div class="pan"><h3>Betala ut lön</h3><form id="fLon">
+ <label>Anställd<select name="anst" id="lAnst" required>${S.anst.map(a=>`<option value="${a.id}">${esc(a.namn)}</option>`).join("")}</select></label>
+ <label>Utbetalningsdag<input type="date" name="datum" id="lDat" value="${TODAY}" required></label>
+ <label>Bruttolön (kr)<input name="brutto" id="lBr" type="number" step="1" min="0" required></label>
+ <label>Avgiftsnivå<select name="niva" id="lNiva">${Object.entries(NIVA).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
+ <label>Skatteavdrag (%)<input name="skatt" type="number" step="0.01" value="30" required></label>
+ <button ${S.anst.length?"":"disabled"}>Bokför lön</button><div class="hint" id="lHint" style="grid-column:1/-1"></div></form>
+ <p class="note">Skatteavdraget hämtar du från Skatteverkets skattetabell för personens kommun. Nivån föreslås utifrån födelseår men kan alltid ändras.</p></div></div>
+ <h3 style="margin-top:28px">Löner</h3><div class="scroll"><table class="stack"><thead><tr><th>Datum</th><th>Namn</th><th>Nivå</th><th class="n">Brutto</th><th class="n">Avgift</th><th class="n">Skatteavdrag</th><th class="n">Netto</th><th></th></tr></thead><tbody>
+ ${S.loner.slice().sort((a,b)=>a.datum<b.datum?1:-1).map(l=>{const a=S.anst.find(x=>x.id===l.anst),sk=Math.round(l.brutto*l.skatt/100);return`<tr><td>${l.datum}</td><td>${esc(a?a.namn:"")}</td><td>${NIVA[l.niva]}</td><td class="n">${kr(l.brutto)}</td><td class="n">${kr2(avgift(l.brutto,l.niva))}</td><td class="n">${kr(sk)}</td><td class="n">${kr(l.brutto-sk)}</td><td>${closed(l.datum)?"":`<button class="small ghost" data-del="lon:${l.id}">Ta bort</button>`}</td></tr>`}).join("")||`<tr><td colspan="8">Inga löner än.</td></tr>`}</tbody></table></div>
+ <h3 style="margin-top:28px">Underlag till arbetsgivardeklarationen (AGI)</h3><table class="stack"><thead><tr><th>Lönemånad</th><th class="n">Bruttolön</th><th class="n">Arbetsgivaravgift</th><th class="n">Skatteavdrag</th><th class="n">Att betala</th><th>Senast</th></tr></thead><tbody>${ag.map(a=>`<tr><td>${a.man}</td><td class="n">${kr(a.brutto)}</td><td class="n">${kr(a.ag)}</td><td class="n">${kr(a.skatt)}</td><td class="n"><b>${kr(a.ag+a.skatt)}</b></td><td>${fdat(a.due)}</td></tr>`).join("")||`<tr><td colspan="6">Inget att deklarera.</td></tr>`}</tbody></table>
+ <p class="note">Satser ${s.ar}: full avgift ${s.agFull} %, ungdom ${s.agUng} % upp till ${kr(s.agUngTak)} i månaden (1 april 2026 till 30 september 2027), ålderspension ${s.agAldre} %. Växa-stöd ${s.vaxa} % upp till ${kr(s.vaxaTak)} gäller den första anställda om villkoren är uppfyllda. Ändra satserna under Inställningar.</p>`};
+
+V.skattekonto=()=>{const y=+S.settings.ar,pr=prognos(y);const ev=[];
+ for(const p of perioder(y)){const r=momsRutor(p.from,p.to);if(r.R49)ev.push({d:p.due,t:"Moms "+p.namn.toLowerCase(),b:-r.R49})}
+ for(const a of agiManader())if(a.man.startsWith(y))ev.push({d:a.due,t:"Arbetsgivaravgift och skatteavdrag "+a.man,b:-r2(a.ag+a.skatt)});
+ if(+S.settings.prelManad)for(let m=1;m<=12;m++)ev.push({d:skattedag(y,m),t:"Preliminär skatt",b:-S.settings.prelManad});
+ for(const x of S.skk)ev.push({d:x.datum,t:x.text,b:+x.belopp,id:x.id});
+ ev.sort((a,b)=>a.d<b.d?-1:1);let s=0;ev.forEach(e=>{s+=e.b;e.s=r2(s)});const nu=ev.filter(e=>e.d<=TODAY).pop();
+ const diff=r2(pr.total-pr.prel),nyM=Math.ceil(pr.total/12/100)*100;
+ return `<h2>Skattekonto och egenavgifter</h2><div class="grid"><div class="pan"><div class="lab">Uppskattad skatt och egenavgifter ${y}</div><div class="big">${kr(pr.total)}</div>
+ <table style="margin-top:12px"><tbody>${pr.bo?`<tr><td>Bokfört resultat hittills</td><td class="n">${kr(pr.Rf)}</td></tr><tr><td>Beräknat helårsresultat (omsättning ${kr(pr.bo)} minus avdragsgilla kostnader ${kr(planKost())} enligt kostnadsplanen)</td><td class="n">${kr(pr.R)}</td></tr>`:`<tr><td>Resultat</td><td class="n">${kr(pr.R)}</td></tr>`}<tr><td>Schablonavdrag för egenavgifter, ${pr.sp} %</td><td class="n">−${kr(pr.schab)}</td></tr><tr><td>Egenavgifter, ${pr.rate} %</td><td class="n">${kr(pr.egen)}</td></tr><tr><td>Inkomstskatt på firmans överskott, kommun ${S.settings.kommun} % plus statlig${pr.ann?" (räknat ovanpå "+kr(pr.ann)+" lön och pension)":""}${pr.jsaF?", efter jobbskatteavdrag":""}</td><td class="n">${kr(pr.skatt)}</td></tr>${pr.a66?`<tr><td>Varav extra jobbskatteavdrag tack vare firman (förhöjt avdrag 66+, på lön ${kr(pr.lon)} plus överskott)</td><td class="n">−${kr(pr.jsaF)}</td></tr>`:""}<tr><td>Debiterad preliminärskatt (${kr(S.settings.prelManad)} i månaden)</td><td class="n">${kr(pr.prel)}</td></tr></tbody></table>
+ ${Math.abs(diff)>5000?`<p class="warn">${diff>0?`Du betalar troligen ${kr(diff)} för lite. Fundera på att höja den preliminära skatten till ungefär ${kr(nyM)} i månaden, så slipper du kostnadsränta.`:`Du betalar troligen ${kr(-diff)} för mycket. Du kan sänka den preliminära skatten till ungefär ${kr(nyM)} i månaden.`} Ändra med en ny preliminär inkomstdeklaration hos Skatteverket.</p>`:`<p class="note">Din preliminära skatt ser ut att räcka.</p>`}
+ <p class="note">${S.settings.skatteform==="FA"?"Du har FA-skatt: arbetsgivaren och pensionsutbetalaren drar skatt på lön och pension, och den preliminära skatten här gäller bara firman. ":""}Grov uppskattning: grundavdraget antas redan användas av lön och pension. Jobbskatteavdraget följer <a href="https://www.skatteverket.se/foretag/arbetsgivare/arbetsgivaravgifterochskatteavdrag/skattetabeller" target="_blank" rel="noopener">Skatteverkets tekniska beskrivning för 2026 (SKV 433)</a>: 22 % av arbetsinkomsten upp till 1,75 prisbasbelopp, sedan 0,2635 prisbasbelopp plus 7 %, högst 0,6293 prisbasbelopp (37 255 kr). Exakt skatt räknar Skatteverket fram efter deklarationen.</p></div>
+ <div><div class="lab">Saldo på skattekontot idag (prognos)</div><div class="big ${nu&&nu.s<0?"neg":""}">${kr(nu?nu.s:0)}</div>
+ <form id="fSkk" style="margin-top:16px"><label>Datum<input type="date" name="datum" value="${TODAY}" required></label><label>Inbetalning (kr)<input name="belopp" type="number" step="1" required></label><button>Lägg till</button></form>
+ <p class="note">Betala till Skatteverkets bankgiro 5050-1055 med ditt OCR-nummer från Mina sidor.</p></div></div>
+ <h3 style="margin-top:28px">Händelser ${y}</h3><div class="scroll"><table class="stack"><thead><tr><th>Datum</th><th>Händelse</th><th class="n">Belopp</th><th class="n">Saldo</th><th></th></tr></thead><tbody>${ev.map(e=>`<tr style="${e.d>TODAY?"color:var(--mut)":""}"><td>${e.d}</td><td>${esc(e.t)}</td><td class="n">${kr(e.b)}</td><td class="n">${kr(e.s)}</td><td>${e.id?`<button class="small ghost" data-del="skk:${e.id}">Ta bort</button>`:""}</td></tr>`).join("")}</tbody></table></div>`};
+
+V.bokslut=()=>{const y=+S.settings.ar,vs=arsVer(y),pr=prognos(y);const g=t=>r2(saldo(vs,t));
+ const R1=-g(k=>k>=3001&&k<=3003),R2=-g(k=>k===3004),R5=g(k=>k>=4000&&k<=4999),R6=g(k=>k>=5000&&k<=6999),R7=g(k=>k>=7000&&k<=7699),R11=r2(R1+R2-R5-R6-R7);
+ const ne=[["R1","Försäljning och utfört arbete samt övriga momspliktiga intäkter",R1],["R2","Momsfria intäkter",R2],["R5","Varor, material och tjänster",R5],["R6","Övriga externa kostnader",R6],["R7","Anställd personal",R7],["R11","Årets resultat",R11],["R13","Bokförda kostnader som inte ska dras av (t.ex. representation med mat)",g(k=>k===6072)],["R43","Avdrag för egenavgifter (schablon "+pr.sp+" %)",pr.schab],["R47","Överskott av näringsverksamhet (ungefärligt)",Math.max(0,r2(R11+g(k=>k===6072)-pr.schab))]];
+ const st=closed(y),ch=S.settings.check;
+ return `<h2>Bokslut och deklaration ${y}</h2><div class="grid"><div><h3>NE-bilagan, förifylld</h3><table><thead><tr><th>Ruta</th><th>Beskrivning</th><th class="n">Belopp</th></tr></thead><tbody>${ne.map(([n,t,b])=>`<tr><td>${n}</td><td>${t}</td><td class="n">${kr(b)}</td></tr>`).join("")}</tbody></table>
+ <div class="row" style="margin-top:12px"><button class="small" data-copy="ne">Kopiera NE-rutorna</button></div>
+ <p class="note">Kontrollera rutorna mot blanketten NE i e-tjänsten Inkomstdeklaration 1. Balansräkningens rutor (B1–B16) och periodiseringsfonder fylls i manuellt i den här versionen.</p></div>
+ <div class="pan"><h3>Checklista inför bokslutet</h3>${CHECK.map((c,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;padding:6px 0"><input type="checkbox" data-chk="${y}-${i}" ${ch.includes(y+"-"+i)?"checked":""} style="width:22px;min-height:22px;margin-top:2px">${c}</label>`).join("")}
+ <div class="rule" style="margin-top:12px"><p>${st?`Året ${y} är stängt. Inga verifikationer kan läggas till eller tas bort för ${y}.`:`När checklistan är klar stänger du året så att bokföringen inte kan ändras.`}</p><button class="${st?"ghost":""}" data-close="${y}">${st?"Öppna året igen":"Stäng året "+y}</button></div></div></div>`};
+
+V.installningar=()=>{const s=S.settings;
+ return `<h2>Inställningar</h2><div class="grid"><div class="pan"><h3>Firman</h3><form id="fSet">
+ <label style="grid-column:1/-1">Firmanamn<input name="namn" value="${esc(s.namn)}"></label><label>Personnummer<input name="pnr" value="${esc(s.pnr)}" placeholder="ÅÅÅÅMMDD-XXXX"></label><label>Födelseår (för egenavgifter)<input name="fodd" type="number" value="${esc(s.fodd)}"></label>
+ <label style="grid-column:1/-1">Adress<input name="adress" value="${esc(s.adress)}"></label><label>Bankgiro<input name="bankgiro" value="${esc(s.bankgiro)}"></label><label>E-post<input name="epost" type="email" value="${esc(s.epost)}"></label>
+ <label>Räkenskapsår<input name="ar" type="number" value="${esc(s.ar)}"></label><label>Momsperiod<select name="momsPeriod"><option value="kvartal" ${s.momsPeriod==="kvartal"?"selected":""}>Kvartal</option><option value="ar" ${s.momsPeriod==="ar"?"selected":""}>Helår</option></select></label>
+ <label>Skatteform<select name="skatteform"><option value="F" ${s.skatteform!=="FA"?"selected":""}>F-skatt</option><option value="FA" ${s.skatteform==="FA"?"selected":""}>FA-skatt (lön eller pension vid sidan av)</option></select></label><label>Lön och pension per år, utanför firman (kr)<input name="annanInk" type="number" value="${esc(s.annanInk||0)}"></label><label>Varav lön, brutto (kr)<input name="lonInk" type="number" value="${esc(s.lonInk||0)}"></label>
+ <label>Beräknad omsättning per år, exkl. moms (kr)<input name="budgetOms" type="number" value="${esc(s.budgetOms||0)}"></label>
+ <label>Kommunalskatt (%)<input name="kommun" type="number" step="0.01" value="${esc(s.kommun)}"></label><label>Preliminär skatt per månad (kr)<input name="prelManad" type="number" value="${esc(s.prelManad)}"></label>
+ <button>Spara</button></form></div>
+ <div class="pan"><h3>Satser från Skatteverket</h3><p class="note">Värden för ${S.satser.ar} enligt <a href="https://www.skatteverket.se/privat/skatter/beloppochprocent/2026" target="_blank" rel="noopener">Skatteverkets belopp och procent</a>. Uppdatera när siffrorna för nästa år publiceras.</p>
+ <form id="fSats">${Object.entries(SATS_LAB).map(([k,l])=>`<label>${l}<input name="${k}" type="number" step="0.01" value="${S.satser[k]}"></label>`).join("")}<button>Spara satser</button><button type="button" class="ghost" data-reset="sats">Återställ ${DEF_SATS.ar}</button></form></div></div>
+ ${window.ANDROID_APP?`<div class="rule" style="margin-top:28px"><h3>Claude för kvittoläsning</h3><p class="note">I Android-appen läser Claude kvitton med din egen API-nyckel från <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console</a>. Nyckeln sparas bara på telefonen och följer inte med i säkerhetskopian. Varje kvitto kostar några öre.</p><div class="row"><input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..." value="${localStorage.getItem("anthropic-api-key")?"••••••••":""}" style="max-width:24em"><button class="small" data-key="save">Spara nyckel</button><button class="small ghost" data-key="del">Ta bort</button></div></div>`:""}
+ <div class="rule" style="margin-top:28px"><h3>Kostnadsplan för året</h3><p class="note">Uppskattade belopp exklusive moms. Ändra fritt. Summan av de avdragsgilla posterna används i skatteprognosen.</p><div class="scroll"><table class="stack"><thead><tr><th>Post</th><th>Konto</th><th class="n">Moms</th><th class="n">Belopp exkl. moms</th><th></th></tr></thead><tbody>${(s.kostPlan||[]).map((p,i)=>`<tr><td><input data-kp="${i}:0" value="${esc(p[0])}"></td><td><select data-kp="${i}:2">${KOST.map(k=>`<option value="${k}" ${+p[2]===k?"selected":""}>${k} ${KONTO[k]}</option>`).join("")}</select></td><td class="n">${p[3]==="omvänd"?"omvänd":p[3]+" %"}</td><td class="n"><input data-kp="${i}:1" type="number" value="${esc(p[1])}" style="text-align:right;max-width:9em"></td><td><button class="small ghost" data-kpdel="${i}">Ta bort</button></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Avdragsgilla kostnader</td><td class="n">${kr(planKost())}</td><td></td></tr></tfoot></table></div><button class="small ghost" data-kpadd="1" style="margin-top:8px">Lägg till post</button></div>
+ <div class="rule" style="margin-top:28px"><h3>Data och export</h3><div class="row"><button data-exp="sie">Exportera SIE 4</button><button class="ghost" data-exp="json">Spara säkerhetskopia</button><label class="ghost" style="display:inline-grid;color:var(--ink)">Läs in säkerhetskopia<input type="file" id="imp" accept=".json,application/json"></label></div>
+ <div class="row" style="margin-top:16px">${S.exempel?`<button data-reset="exempel">Rensa exempeldata och börja på riktigt</button>`:`<button class="ghost" data-reset="exempel2">Visa exempeldata igen</button>`}</div>
+ <p class="note">SIE-filen kan läsas in i de flesta bokföringsprogram och av en revisor. Byt filändelsen till .se om programmet kräver det.</p><div id="expOut"></div></div>`};
+
+/* ---- render och händelser ---- */
+function cur(){const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)?h:"oversikt"}
+function render(){const c=cur();$("#nav").innerHTML=TABS.map(([k,l])=>`<a href="#${k}" ${k===c?'aria-current="page"':""}>${l}</a>`).join("");$("#firmanamn").textContent=S.settings.namn||"Firmaappen";$("#view").innerHTML=V[c]();if(c==="bokforing"){verForm();fixKv()}if(c==="loner")lonForm();if(c==="fakturor"){const t=$("#fTim"),p=$("#fPris"),n=$("#fNetto"),k=$("#fKund"),c2=()=>{if(+t.value)n.value=r2(t.value*p.value)};t.oninput=c2;p.oninput=c2;k.oninput=()=>{if(/^(newton|frans schartau)$/i.test(k.value)&&!t.value)t.placeholder="Antal timmar"}}}
+function kvLank(v){if(!v||!(v.kvitto||v.fil))return"";if(v.kvitto&&/^[A-Za-z0-9_-]{8,64}$/.test(v.kvitto)){const u="/_blob/"+v.kvitto;return `<br><a data-kv="${v.kvitto}" data-pdf="${v.kvTyp==="pdf"?1:""}" href="${window.ANDROID_APP?"#":u}" target="_blank" rel="noopener">${v.kvTyp==="pdf"?"":`<img class="kv" data-kv="${v.kvitto}" ${window.ANDROID_APP?"":`src="${u}"`} alt="">`}Visa kvitto</a>`}return `<br><span class="note">Kvitto: ${esc(v.fil)} (bara filnamnet sparat)</span>`}
+async function fixKv(){if(!window.KVURL)return;for(const el of document.querySelectorAll("img[data-kv]")){const u=await window.KVURL(el.dataset.kv);if(u)el.src=u}}
+let KV=null,kvCtl=null;
+async function krympt(file){if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)&&!/^image\//.test(file.type))return file;try{const bm=await createImageBitmap(file);const sc=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.85))}catch(e){return file}}
+async function lasKvitto(file){const st=$("#kStatus"),img=$("#kBild"),stop=$("#kStop");const pdf=file.type==="application/pdf";KV={blob:pdf?file:await krympt(file),pdf,namn:file.name};
+ if(!pdf){img.src=URL.createObjectURL(KV.blob);img.hidden=false}else img.hidden=true;
+ const sample=await window.claude?.use("sample");const lim=sample&&await sample.limits().catch(()=>null);
+ if(pdf||!sample||!lim?.images){st.textContent=pdf?"Pdf:en sparas med verifikationen. Fyll i uppgifterna själv.":"Bilden sparas med verifikationen. Avläsning med Claude är inte tillgänglig här, så fyll i uppgifterna själv.";return}
+ st.textContent="Claude läser kvittot…";kvCtl=new AbortController();stop.hidden=false;
+ try{const r=await sample.json(`Du läser ett kvitto eller en faktura åt en svensk enskild firma (film och böcker). Svara bara med JSON:
+{"datum":"ÅÅÅÅ-MM-DD","saljare":"butik eller företag","beskrivning":"vad som köptes, kort på svenska","total":belopp inklusive moms som tal,"valuta":"SEK","moms":[{"sats":25,"belopp":tal}],"land":"SE eller landskod","typ":"kostnad eller intakt"}
+Regler: total är det som betalades. moms listar varje svensk momssats på kvittot (25, 12 eller 6) med momsbeloppet; tom lista om ingen svensk moms syns. land är säljarens land. Gissa inte: använd null för det som inte syns.`,{images:[KV.blob],modelTier:"default",signal:kvCtl.signal});
+  fyllFran(r)}catch(e){st.textContent=e.code==="cancelled"?"Avläsningen avbröts. Fyll i uppgifterna själv.":e.code==="not_granted"?"Du valde att inte låta Claude läsa kvitton. Fyll i uppgifterna själv.":e.code==="no_key"?"Lägg in din Claude API-nyckel under Inställningar för att låta Claude läsa kvitton. Fyll i uppgifterna själv så länge.":e.code==="bad_key"?"API-nyckeln fungerar inte. Kontrollera den under Inställningar.":e.code==="offline"?"Telefonen har ingen anslutning. Fyll i uppgifterna själv eller försök igen.":e.code==="rate_limited"?"Claude har för mycket att göra just nu. Försök igen om en stund eller fyll i själv.":"Kvittot gick inte att läsa av. Fyll i uppgifterna själv."}finally{stop.hidden=true}}
+function fyllFran(r){const f=$("#fVer"),st=$("#kStatus");if(!f||!r||typeof r!=="object")return;const EU=["AT","BE","BG","CY","CZ","DE","DK","EE","ES","FI","FR","GR","HR","HU","IE","IT","LT","LU","LV","MT","NL","PL","PT","RO","SI","SK"];
+ if(r.typ==="intakt")f.typ.value="intakt";else f.typ.value="kostnad";
+ if(/^\d{4}-\d{2}-\d{2}$/.test(String(r.datum)))f.datum.value=r.datum;
+ const text=[r.saljare,r.beskrivning].filter(Boolean).map(String).join(", ").slice(0,120);if(text)f.text.value=text;
+ if(isFinite(+r.total)&&+r.total>0)f.brutto.value=r2(+r.total);
+ const land=String(r.land||"SE").toUpperCase();f.urs.value=land==="SE"?"se":EU.includes(land)?"eu":"ex";
+ f.typ.dispatchEvent(new Event("change"));
+ const ms=Array.isArray(r.moms)?r.moms.filter(m=>[25,12,6].includes(+m.sats)):[];if(ms.length)f.moms.value=String(ms.sort((a,b)=>b.belopp-a.belopp)[0].sats);else if(land==="SE")f.moms.value="0";
+ const val=String(r.valuta||"SEK").toUpperCase();
+ st.textContent="Claude har fyllt i formuläret. Kontrollera uppgifterna innan du bokför."+(ms.length>1?" Kvittot har flera momssatser ("+ms.map(m=>m.sats+" %").join(", ")+"), så dela upp det i en verifikation per sats.":"")+(val!=="SEK"?" Beloppet är i "+val+": räkna om till kronor enligt bankens kurs.":"")}
+async function bokforVer(f,d){const btn=f.querySelector("button:not([type])");btn.disabled=true;let kv="",kvTyp="",fil="";
+ try{if(KV){fil=KV.namn;const as=await window.claude?.use("assets");if(as){const up=await as.upload(KV.blob,KV.pdf?{type:"application/pdf"}:{type:"image/jpeg"});kv=up.id;kvTyp=KV.pdf?"pdf":"bild"}}}catch(e){toast("Kvittobilden kunde inte sparas, verifikationen bokförs ändå")}
+ S.ver.push({id:uid(),typ:d.typ,datum:d.datum,text:d.text,konto:+d.konto,moms:+d.moms,urs:d.typ==="kostnad"?d.urs:"se",brutto:+d.brutto,fil,kvitto:kv,kvTyp});KV=null;save();render();toast("Bokfört")}
+function verForm(){const kf=$("#kFil");kf.onchange=()=>{if(kf.files[0])lasKvitto(kf.files[0])};$("#kStop").onclick=()=>kvCtl?.abort();const t=$("#vTyp"),tx=$("#vText"),mo=$("#vMoms"),ko=$("#vKonto"),h=$("#vHint");
+ const ur=$("#vUrs");const upd=()=>{const ty=t.value;const mm=ORD.find(([re])=>re.test(tx.value));if(ty==="kostnad"&&mm&&mm[3])ur.value=mm[3];const ut=ty==="kostnad"&&ur.value!=="se";$("#lUrs").style.display=ty==="kostnad"?"":"none";$("#lMoms").style.display=(ty==="intakt"||ty==="kostnad")&&!ut?"":"none";$("#lKonto").style.display=ty==="kostnad"?"":"none";
+  if(ty==="kostnad"){const m=ORD.find(([re])=>re.test(tx.value));if(m){ko.value=m[1];mo.value=m[2]}h.textContent=m?"Förslag: "+ko.value+" "+KONTO[ko.value]+", moms "+mo.value+" %. ":tx.value?"Inget förslag, välj konto själv. ":"";h.textContent+=ut?"Omvänd moms: skriv beloppet utan moms. Appen bokför 25 % både som utgående och ingående moms, så det kostar inget extra men ska stå i momsdeklarationen (ruta "+(ur.value==="eu"?"21":"22")+", 30 och 48). ":RAD[ko.value]||"";const bb=+$("#fVer").brutto.value;if(+ko.value===5410&&bb-momsDel(bb,+mo.value)>S.satser.pbb/2)h.textContent+=" Över ett halvt prisbasbelopp ("+kr(S.satser.pbb/2)+" exkl. moms): bokför som inventarie och skriv av över fem år, eller fråga en rådgivare."}else if(ty==="intakt")h.textContent="Bokförs på "+INT[mo.value]+" "+KONTO[INT[mo.value]];else h.textContent=""};
+ t.onchange=upd;tx.oninput=upd;ko.onchange=()=>{h.textContent=RAD[ko.value]||""};ur.onchange=upd;$("#fVer").brutto.oninput=upd;mo.onchange=()=>{if(t.value==="intakt")upd()};upd()}
+function lonForm(){const a=$("#lAnst"),d=$("#lDat"),n=$("#lNiva"),b=$("#lBr"),h=$("#lHint");if(!a)return;
+ const sug=()=>{const p=S.anst.find(x=>x.id===a.value);if(p)n.value=forslagNiva(p.fodd,d.value);calc()};
+ const calc=()=>{const br=+b.value||0;h.textContent=br?"Arbetsgivaravgift "+kr2(avgift(br,n.value))+" kr, total lönekostnad "+kr2(br+avgift(br,n.value))+" kr":""};
+ a.onchange=sug;d.onchange=sug;n.onchange=calc;b.oninput=calc;sug()}
+const fd=f=>Object.fromEntries(new FormData(f));
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target,d=fd(f);
+ if(f.id==="fVer"){if(closed(d.datum))return toast("Året är stängt.");bokforVer(f,d);return}
+ if(f.id==="fFak"){S.fakturor.push({id:uid(),nr:S.fnr++,datum:d.datum,forfallo:d.forfallo,kund:d.kund,text:d.text+($("#fTim").value?` (${$("#fTim").value} tim à ${$("#fPris").value} kr)`:""),netto:+d.netto,moms:+d.moms,betald:""});toast("Faktura skapad")}
+ if(f.id==="fAnst"){S.anst.push({id:uid(),namn:d.namn,fodd:+d.fodd})}
+ if(f.id==="fLon"){if(closed(d.datum))return toast("Året är stängt.");S.loner.push({id:uid(),anst:d.anst,datum:d.datum,brutto:+d.brutto,niva:d.niva,skatt:+d.skatt});toast("Lön bokförd")}
+ if(f.id==="fSkk"){S.skk.push({id:uid(),datum:d.datum,text:"Inbetalning",belopp:+d.belopp})}
+ if(f.id==="fSet"){Object.assign(S.settings,d,{ar:+d.ar,kommun:+d.kommun,prelManad:+d.prelManad,annanInk:+d.annanInk,lonInk:+d.lonInk,budgetOms:+d.budgetOms});toast("Sparat")}
+ if(f.id==="fSats"){for(const k in d)S.satser[k]=+d[k];toast("Satserna sparade")}
+ save();render()});
+document.addEventListener("click",async e=>{const ov=e.target.closest("#ov");if(ov){ov.hidden=true;return}const kl=e.target.closest("a[data-kv]");if(kl&&window.ANDROID_APP){e.preventDefault();const u=await window.KVURL(kl.dataset.kv);if(!u)return toast("Kvittot finns inte kvar på telefonen");if(kl.dataset.pdf){window.Android?.openFile?.(kl.dataset.kv)||toast("Pdf:en kan inte visas här");return}$("#ovImg").src=u;$("#ov").hidden=false;return}const b=e.target.closest("button");if(!b)return;const ds=b.dataset;
+ if(ds.del){const[t,id]=ds.del.split(":");const map={ver:"ver",anst:"anst",lon:"loner",skk:"skk"};S[map[t]]=S[map[t]].filter(x=>x.id!==id);save();render();toast("Borttaget")}
+ if(ds.pay){const f=S.fakturor.find(x=>x.id===ds.pay);const dt=TODAY;if(closed(dt))return toast("Året är stängt.");f.betald=dt;save();render();toast("Faktura "+f.nr+" bokförd som betald")}
+ if(ds.show){$("#fakVy").innerHTML=fakturaVy(ds.show);$("#fakVy").scrollIntoView({behavior:"smooth"})}
+ if(ds.key){const i=$("#apiKey");if(ds.key==="del"){localStorage.removeItem("anthropic-api-key");toast("Nyckeln är borttagen")}else if(i.value&&!i.value.startsWith("•")){localStorage.setItem("anthropic-api-key",i.value.trim());toast("Nyckeln är sparad")}render()}
+ if(ds.kpdel){S.settings.kostPlan.splice(+ds.kpdel,1);save();render()}
+ if(ds.kpadd){S.settings.kostPlan.push(["Ny post",0,6991,25]);save();render()}
+ if(ds.mp){S.settings.momsPeriod=ds.mp;V._mp=null;save();render()}
+ if(ds.close){const y=+ds.close;S.settings.stangda=closed(y)?S.settings.stangda.filter(x=>x!==y):[...S.settings.stangda,y];save();render()}
+ if(ds.reset==="sats"){S.satser={...DEF_SATS};save();render()}
+ if(ds.reset==="exempel"){const s=S.settings;S=blank();Object.assign(S.settings,{namn:s.namn,pnr:s.pnr,adress:s.adress,bankgiro:s.bankgiro,epost:s.epost,momsPeriod:s.momsPeriod});save();render();toast("Exempeldata rensad")}
+ if(ds.reset==="exempel2"){S=sample();save();render()}
+ if(ds.copy){let t="";if(ds.copy==="fak")t=$("#fakText").textContent;if(ds.copy==="moms"||ds.copy==="ne")t=[...b.closest(".grid,div").parentElement.querySelectorAll("tbody tr")].map(r=>[...r.cells].map(c=>c.textContent).join("\t")).join("\n");try{await navigator.clipboard.writeText(t);toast("Kopierat")}catch(x){toast("Kunde inte kopiera")}}
+ if(ds.exp){const y=+S.settings.ar;let name,data;if(ds.exp==="json"){name="rydellfilm-sakerhetskopia-"+TODAY+".json";data=JSON.stringify(S,null,1)}else{name="rydellfilm-"+y+"-SIE4.txt";data=sie(y)}
+  try{const dl=await window.claude?.use("downloads");if(!dl)throw 0;await dl.save({filename:name,data});toast("Filen sparad")}catch(x){if(x&&x.code==="declined")return;const t=ds.exp==="json"?data:sieText(y);$("#expOut").innerHTML=`<p class="note">Nedladdning gick inte här. Kopiera innehållet nedan och spara det som ${esc(name)}.</p><textarea readonly></textarea>`;$("#expOut textarea").value=t}}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.kp){const[i,j]=t.dataset.kp.split(":").map(Number);const p=S.settings.kostPlan[i];p[j]=j===0?t.value:+t.value;if(j===2){const m=ORD.find(o=>o[1]===+t.value);p[3]=+t.value===6072?0:m?m[2]:25}save();render();return}if(t.id==="mPer"){V._mp=t.value;render()}
+ if(t.dataset.chk){const k=t.dataset.chk,c=S.settings.check;S.settings.check=t.checked?[...c,k]:c.filter(x=>x!==k);save()}
+ if(t.id==="imp"&&t.files[0]){t.files[0].text().then(x=>{try{const n=JSON.parse(x);if(!n.settings||!Array.isArray(n.ver))throw 0;S=n;S.satser={...DEF_SATS,...S.satser};save();render();toast("Säkerhetskopian är inläst")}catch(err){toast("Filen kunde inte läsas")}})}});
+function sie(y){const t=sieText(y);const M={"å":134,"ä":132,"ö":148,"Å":143,"Ä":142,"Ö":153,"é":130,"É":144,"ü":129,"Ü":154};const out=new Uint8Array(t.length);for(let i=0;i<t.length;i++){const c=t[i];out[i]=M[c]||(t.charCodeAt(i)<128?t.charCodeAt(i):63)}return out}
+function sieText(y){const vs=arsVer(y),s=S.settings,q=t=>'"'+String(t).replace(/"/g,"'")+'"',d=x=>x.replace(/-/g,"");const used=new Set();vs.forEach(v=>v.rows.forEach(([k])=>used.add(k)));
+ let t=`#FLAGGA 0\n#PROGRAM "rydellfilm firmaappen" 1.0\n#FORMAT PC8\n#GEN ${d(TODAY)}\n#SIETYP 4\n#FNAMN ${q(s.namn)}\n${s.pnr?"#ORGNR "+s.pnr+"\n":""}#RAR 0 ${y}0101 ${y}1231\n#KPTYP BAS2014\n`;
+ [...used].sort().forEach(k=>t+=`#KONTO ${k} ${q(KONTO[k]||"Konto "+k)}\n`);
+ vs.forEach(v=>{t+=`#VER A ${v.nr} ${d(v.datum)} ${q(v.text)}\n{\n`;v.rows.forEach(([k,b])=>t+=`   #TRANS ${k} {} ${b.toFixed(2)}\n`);t+="}\n"});
+ return t}
+addEventListener("hashchange",render);render();
+}
+</script>
+</body>
+</html>

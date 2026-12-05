@@ -1,0 +1,39 @@
+name: Bygg APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Synka webbappen
+        run: sh tools/sync-web.sh
+      - name: Nyckel för signering
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+      - name: Bygg
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle --no-daemon assembleRelease
+      - name: Döp om
+        run: cp app/build/outputs/apk/release/app-release.apk rydellfilm-${{ github.run_number }}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rydellfilm-apk
+          path: rydellfilm-${{ github.run_number }}.apk
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1.0.${{ github.run_number }}" "rydellfilm-${{ github.run_number }}.apk" --title "rydellfilm 1.0.${{ github.run_number }}" --notes "Automatiskt bygge från ${{ github.sha }}"

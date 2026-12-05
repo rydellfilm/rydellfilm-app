@@ -1,0 +1,2 @@
+{ "name": "rydellfilm-shim", "private": true, "scripts": { "build": "esbuild shim.js --bundle --minify --format=iife --platform=browser --target=chrome90 --outfile=../web/shim.bundle.js" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.17.0" }, "devDependencies": { "esbuild": "^0.28.2" } }
