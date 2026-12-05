@@ -12,10 +12,12 @@ android {
     }
     signingConfigs {
         release {
-            storeFile file(System.getenv('KEYSTORE_PATH') ?: 'release.jks')
-            storePassword System.getenv('KEYSTORE_PASSWORD')
+            // Nyckeln ligger i det privata repot så att varje version kan installeras över den förra.
+            def pw = rootProject.file('signing/password.txt').text.trim()
+            storeFile rootProject.file('signing/release.jks')
+            storePassword pw
             keyAlias 'rydellfilm'
-            keyPassword System.getenv('KEYSTORE_PASSWORD')
+            keyPassword pw
         }
     }
     buildTypes {

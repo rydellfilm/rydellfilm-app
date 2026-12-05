@@ -19,12 +19,8 @@ jobs:
           gradle-version: '8.14.3'
       - name: Synka webbappen
         run: sh tools/sync-web.sh
-      - name: Nyckel för signering
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
       - name: Bygg
         env:
-          KEYSTORE_PATH: ${{ runner.temp }}/release.jks
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           VERSION_CODE: ${{ github.run_number }}
         run: gradle --no-daemon assembleRelease
       - name: Döp om
